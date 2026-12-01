@@ -1,287 +1,75 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#070b16">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VisionMate AI">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="512x512" href="./assets/icon-512.png">
+<link rel="apple-touch-icon" href="./assets/icon-512.png">
+<link rel="stylesheet" href="./style.css">
 
-    <meta name="theme-color" content="#070b16">
-
-    <meta name="description"
-          content="VisionMate AI - An AI-powered visual assistance application with object detection, text recognition and voice guidance.">
-
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="VisionMate AI">
-
-    <!-- CSS -->
-    <link rel="stylesheet" href="./style.css">
-
-    <!-- PWA Manifest -->
-    <link rel="manifest" href="./manifest.json">
-
-    <!-- App Icons -->
-    <link rel="icon" type="image/png"
-          sizes="512x512" href="./assets/icon-512.png">
-
-    <link rel="apple-touch-icon"
-          href="./assets/icon-512.png">
-
-    <title>VISIONMATE AI — Smart Vision Assistant</title>
+<title>VISIONMATE AI — Smart Vision Assistant</title>
 </head>
-
 <body>
 
-    <!-- =====================================
-         ACCESSIBILITY START SCREEN
-    ====================================== -->
-
-    <div id="splash-overlay"
-         role="dialog"
-         aria-labelledby="splashTitle"
-         aria-describedby="splashDescription">
-
-        <div class="splash-icon" aria-hidden="true">
-            👁️
-        </div>
-
-        <div class="splash-title" id="splashTitle">
-            VISIONMATE AI
-        </div>
-
-        <div class="splash-sub" id="splashDescription">
-
-            Smart Vision Assistant.
-
-            Detect objects, recognize text and receive
-            spoken information about your surroundings.
-
-            <br><br>
-
-            Tap the button below to activate the camera.
-
-        </div>
-
-        <button
-            type="button"
-            class="start-btn"
-            id="startAppBtn">
-
-            START ASSISTANT
-
-        </button>
-
-    </div>
-
-
-    <!-- =====================================
-         MAIN APPLICATION
-    ====================================== -->
-
-    <div id="app">
-
-        <!-- HEADER -->
-
-        <header>
-
-            <div class="brand">
-                <span>✦</span>
-                VISIONMATE
-            </div>
-
-            <div class="status-badge" id="netStatus">
-                ONLINE AI
-            </div>
-
-        </header>
-
-
-        <!-- CAMERA VIEW -->
-
-        <video
-            id="viewfinder"
-            autoplay
-            playsinline
-            muted
-            aria-label="Live camera view">
-        </video>
-
-
-        <!-- DETECTION CANVAS -->
-
-        <canvas
-            id="canvas-overlay"
-            aria-hidden="true">
-        </canvas>
-
-
-        <!-- LIVE GUIDANCE MESSAGE -->
-
-        <div
-            id="hud-banner"
-            role="status"
-            aria-live="polite">
-
-            <span class="hud-title">
-                LIVE GUIDANCE FEED
-            </span>
-
-            <span
-                class="hud-msg"
-                id="hudMessage">
-
-                Waiting for camera activation...
-
-            </span>
-
-        </div>
-
-
-        <!-- =====================================
-             BOTTOM CONTROL DOCK
-        ====================================== -->
-
-        <div class="dock">
-
-            <!-- OBJECT DETECTION -->
-
-            <button
-                type="button"
-                class="control-btn active"
-                id="toggleObjBtn"
-                aria-label="Object detection">
-
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-
-                    <circle cx="12" cy="12" r="3"></circle>
-
-                    <path d="M19 10.5V10a2 2 0 0 0-2-2h-1"></path>
-
-                    <path d="M5 10.5V10a2 2 0 0 1 2-2h1"></path>
-
-                    <path d="M19 13.5V14a2 2 0 0 1-2 2h-1"></path>
-
-                    <path d="M5 13.5V14a2 2 0 0 0 2 2h1"></path>
-
-                </svg>
-
-                <span>Detect</span>
-
-            </button>
-
-
-            <!-- TEXT RECOGNITION -->
-
-            <button
-                type="button"
-                class="control-btn"
-                id="toggleOcrBtn"
-                aria-label="Read text">
-
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-
-                    <path d="M4 7V4h16v3"></path>
-
-                    <path d="M9 20h6"></path>
-
-                    <path d="M12 4v16"></path>
-
-                </svg>
-
-                <span>Read Text</span>
-
-            </button>
-
-
-            <!-- SCENE ANALYSIS -->
-
-            <button
-                type="button"
-                class="control-btn"
-                id="toggleSceneBtn"
-                aria-label="Analyze scene">
-
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-
-                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-
-                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-
-                    <line x1="12" y1="22.08" x2="12" y2="12"></line>
-
-                </svg>
-
-                <span>Scene</span>
-
-            </button>
-
-
-            <!-- SOS ASSISTANCE -->
-
-            <button
-                type="button"
-                class="control-btn sos"
-                id="sosBtn"
-                aria-label="Emergency assistance">
-
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-
-                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-
-                    <line x1="12" y1="9" x2="12" y2="13"></line>
-
-                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
-
-                </svg>
-
-                <span>SOS Help</span>
-
-            </button>
-
-        </div>
-
-    </div>
-
-
-    <!-- =====================================
-         AI LIBRARIES
-    ====================================== -->
-
-    <!-- TensorFlow.js -->
-
-    <script defer
-        src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js">
-    </script>
-
-
-    <!-- COCO-SSD OBJECT DETECTION -->
-
-    <script defer
-        src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js">
-    </script>
-
-
-    <!-- TESSERACT OCR -->
-
-    <script defer
-        src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js">
-    </script>
-
-
-    <!-- =====================================
-         APPLICATION JAVASCRIPT
-    ====================================== -->
-
-    <!-- Voice assistant must load before app.js -->
-
-    <script defer src="./voice.js"></script>
-
-    <!-- Main application -->
-
-    <script defer src="./app.js"></script>
+<!-- ACCESSIBILITY START SCREEN -->
+<div id="splash-overlay" aria-label="Welcome to VisionMate AI">
+  <div class="splash-icon">👁️</div>
+  <div class="splash-title">VISIONMATE AI</div>
+  <div class="splash-sub">Smart Vision Assistant for Independent Navigation. Tap start to activate camera and voice guidance.</div>
+  <button type="button" class="start-btn" id="startAppBtn">START ASSISTANT</button>
+</div>
+
+<div id="app">
+  <header>
+    <div class="brand"><span>✦</span> VISIONMATE</div>
+    <div class="status-badge" id="netStatus">ONLINE AI</div>
+  </header>
+
+  <!-- LIVE VIDEO VIEWFINDER & OVERLAY -->
+  <video id="viewfinder" autoplay playsinline muted></video>
+  <canvas id="canvas-overlay"></canvas>
+
+  <!-- REAL-TIME GUIDANCE HUD BANNER -->
+  <div id="hud-banner">
+    <span class="hud-title">Live Guidance Feed</span>
+    <span class="hud-msg" id="hudMessage">Scanning surroundings...</span>
+  </div>
+
+  <!-- CONTROL DOCK -->
+  <div class="dock">
+    <button type="button" class="control-btn active" id="toggleObjBtn" aria-label="Toggle Object Detection">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19 10.5V10a2 2 0 0 0-2-2h-1"></path><path d="M5 10.5V10a2 2 0 0 1 2-2h1"></path><path d="M19 13.5V14a2 2 0 0 1-2 2h-1"></path><path d="M5 13.5V14a2 2 0 0 0 2 2h1"></path></svg>
+      <span>Detect</span>
+    </button>
+    <button type="button" class="control-btn" id="toggleOcrBtn" aria-label="Read Text">
+      <svg viewBox="0 0 24 24"><path d="M4 7V4h16v3"></path><path d="M9 20h6"></path><path d="M12 4v16"></path></svg>
+      <span>Read Text</span>
+    </button>
+    <button type="button" class="control-btn" id="toggleSceneBtn" aria-label="Scene Understanding">
+      <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+      <span>Scene</span>
+    </button>
+    <button type="button" class="control-btn sos" id="sosBtn" aria-label="Emergency SOS">
+      <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+      <span>SOS Help</span>
+    </button>
+  </div>
+</div>
+
+<!-- EXTERNAL LIBRARIES & MODULAR SCRIPTS -->
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script src="./voice.js"></script>
+<script src="./detection.js"></script>
+<script src="./app.js"></script>
 
 </body>
 </html>
