@@ -1,942 +1,287 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
+    <meta charset="UTF-8">
 
-<meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-<meta name="viewport"
-content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#070b16">
 
-<meta name="theme-color" content="#070b16">
+    <meta name="description"
+          content="VisionMate AI - An AI-powered visual assistance application with object detection, text recognition and voice guidance.">
 
-<meta name="description"
-content="VisionMate AI - An AI-powered visual assistance application with object detection and voice guidance.">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="VisionMate AI">
 
-<meta name="mobile-web-app-capable" content="yes">
+    <!-- CSS -->
+    <link rel="stylesheet" href="./style.css">
 
-<meta name="apple-mobile-web-app-capable" content="yes">
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="./manifest.json">
 
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <!-- App Icons -->
+    <link rel="icon" type="image/png"
+          sizes="512x512" href="./assets/icon-512.png">
 
-<meta name="apple-mobile-web-app-title" content="VisionMate AI">
-<link rel="stylesheet" href="./style.css">
-<link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon"
+          href="./assets/icon-512.png">
 
-<link rel="icon" type="image/png"
-sizes="512x512" href="./assets/icon-512.png">
-
-<link rel="apple-touch-icon"
-href="./assets/icon-512.png">
-
-<title>VISIONMATE AI — Smart Vision Assistant</title>
-
-
-<style>
-
-/* =====================================
-   VISIONMATE AI - DESIGN SYSTEM
-===================================== */
-
-:root {
-
-    --accent: #00f2fe;
-
-    --rgb: 0,242,254;
-
-    --bg: #050811;
-
-    --card: #0f172a;
-
-    --text: #f8fafc;
-
-    --mut: #94a3b8;
-
-    --glass: rgba(15,23,42,0.85);
-
-    --line: rgba(255,255,255,0.12);
-
-    --danger: #ef4444;
-
-    --success: #22c55e;
-
-}
-
-* {
-
-    box-sizing: border-box;
-
-    -webkit-tap-highlight-color: transparent;
-
-    user-select: none;
-
-}
-
-html,
-body {
-
-    margin: 0;
-
-    padding: 0;
-
-    width: 100%;
-
-    height: 100%;
-
-    overflow: hidden;
-
-    background: var(--bg);
-
-    color: var(--text);
-
-    font-family: system-ui, sans-serif;
-
-    touch-action: manipulation;
-
-}
-
-button {
-
-    font-family: inherit;
-
-}
-
-
-/* =====================================
-   APPLICATION CONTAINER
-===================================== */
-
-#app {
-
-    display: flex;
-
-    flex-direction: column;
-
-    width: 100%;
-
-    height: 100%;
-
-    height: 100dvh;
-
-    position: relative;
-
-    overflow: hidden;
-
-}
-
-
-/* =====================================
-   CAMERA VIEWFINDER
-===================================== */
-
-#viewfinder {
-
-    position: absolute;
-
-    inset: 0;
-
-    width: 100%;
-
-    height: 100%;
-
-    object-fit: cover;
-
-    z-index: 1;
-
-    background: #000;
-
-}
-
-#canvas-overlay {
-
-    position: absolute;
-
-    inset: 0;
-
-    width: 100%;
-
-    height: 100%;
-
-    z-index: 2;
-
-    pointer-events: none;
-
-}
-
-
-/* =====================================
-   HEADER
-===================================== */
-
-header {
-
-    position: relative;
-
-    z-index: 10;
-
-    display: flex;
-
-    justify-content: space-between;
-
-    align-items: center;
-
-    padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
-
-    background: linear-gradient(
-        to bottom,
-        rgba(5,8,17,0.95),
-        transparent
-    );
-
-    backdrop-filter: blur(10px);
-
-    -webkit-backdrop-filter: blur(10px);
-
-}
-
-.brand {
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 8px;
-
-    font-weight: 900;
-
-    font-size: 19px;
-
-    letter-spacing: 0.5px;
-
-    color: white;
-
-}
-
-.brand span {
-
-    color: var(--accent);
-
-    text-shadow: 0 0 12px rgba(var(--rgb),0.7);
-
-}
-
-
-/* =====================================
-   NETWORK STATUS
-===================================== */
-
-.status-badge {
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 6px;
-
-    padding: 7px 12px;
-
-    border-radius: 999px;
-
-    background: rgba(34,197,94,0.2);
-
-    border: 1px solid rgba(34,197,94,0.4);
-
-    color: var(--success);
-
-    font-size: 11px;
-
-    font-weight: 800;
-
-    letter-spacing: 0.4px;
-
-}
-
-.status-badge.offline {
-
-    background: rgba(239,68,68,0.2);
-
-    border-color: rgba(239,68,68,0.4);
-
-    color: var(--danger);
-
-}
-
-
-/* =====================================
-   LIVE GUIDANCE BANNER
-===================================== */
-
-#hud-banner {
-
-    position: relative;
-
-    z-index: 10;
-
-    margin: 12px 16px;
-
-    padding: 16px 20px;
-
-    border-radius: 20px;
-
-    background: var(--glass);
-
-    backdrop-filter: blur(20px);
-
-    -webkit-backdrop-filter: blur(20px);
-
-    border: 1px solid var(--line);
-
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-
-    display: flex;
-
-    flex-direction: column;
-
-    gap: 6px;
-
-    transition: 0.2s ease;
-
-}
-
-#hud-banner.alert {
-
-    border-color: var(--danger);
-
-    background: rgba(239,68,68,0.2);
-
-    animation: pulseAlert 1.2s infinite alternate;
-
-}
-
-@keyframes pulseAlert {
-
-    from {
-
-        box-shadow: 0 0 10px rgba(239,68,68,0.3);
-
-    }
-
-    to {
-
-        box-shadow: 0 0 25px rgba(239,68,68,0.7);
-
-    }
-
-}
-
-.hud-title {
-
-    font-size: 11px;
-
-    text-transform: uppercase;
-
-    letter-spacing: 0.8px;
-
-    color: var(--mut);
-
-    font-weight: 800;
-
-}
-
-.hud-msg {
-
-    font-size: 18px;
-
-    font-weight: 800;
-
-    color: white;
-
-    line-height: 1.4;
-
-    overflow-wrap: anywhere;
-
-}
-
-
-/* =====================================
-   BOTTOM CONTROL PANEL
-===================================== */
-
-.dock {
-
-    position: absolute;
-
-    bottom: calc(16px + env(safe-area-inset-bottom));
-
-    left: 16px;
-
-    right: 16px;
-
-    z-index: 10;
-
-    display: grid;
-
-    grid-template-columns: repeat(4,1fr);
-
-    gap: 10px;
-
-    padding: 12px;
-
-    border-radius: 24px;
-
-    background: var(--glass);
-
-    backdrop-filter: blur(24px);
-
-    -webkit-backdrop-filter: blur(24px);
-
-    border: 1px solid var(--line);
-
-    box-shadow: 0 12px 40px rgba(0,0,0,0.6);
-
-}
-
-
-/* =====================================
-   CONTROL BUTTONS
-===================================== */
-
-.control-btn {
-
-    display: flex;
-
-    flex-direction: column;
-
-    align-items: center;
-
-    justify-content: center;
-
-    gap: 7px;
-
-    padding: 12px 5px;
-
-    min-height: 72px;
-
-    border-radius: 16px;
-
-    background: var(--card);
-
-    border: 1px solid var(--line);
-
-    color: var(--text);
-
-    font-size: 11px;
-
-    font-weight: 800;
-
-    cursor: pointer;
-
-    transition: 0.2s ease;
-
-}
-
-.control-btn svg {
-
-    width: 24px;
-
-    height: 24px;
-
-    stroke: var(--accent);
-
-    fill: none;
-
-    stroke-width: 2;
-
-    stroke-linecap: round;
-
-    stroke-linejoin: round;
-
-}
-
-.control-btn.active {
-
-    background: var(--accent);
-
-    color: #050811;
-
-    border-color: transparent;
-
-}
-
-.control-btn.active svg {
-
-    stroke: #050811;
-
-}
-
-.control-btn.sos {
-
-    background: rgba(239,68,68,0.2);
-
-    border-color: rgba(239,68,68,0.5);
-
-    color: var(--danger);
-
-}
-
-.control-btn.sos svg {
-
-    stroke: var(--danger);
-
-}
-
-.control-btn:active {
-
-    transform: scale(0.94);
-
-}
-
-.control-btn:focus-visible,
-.start-btn:focus-visible {
-
-    outline: 3px solid white;
-
-    outline-offset: 3px;
-
-}
-
-
-/* =====================================
-   START SCREEN
-===================================== */
-
-#splash-overlay {
-
-    position: fixed;
-
-    inset: 0;
-
-    z-index: 100;
-
-    background: var(--bg);
-
-    display: flex;
-
-    flex-direction: column;
-
-    align-items: center;
-
-    justify-content: center;
-
-    padding: 24px;
-
-    text-align: center;
-
-    gap: 20px;
-
-    transition: opacity 0.4s ease;
-
-}
-
-#splash-overlay.hidden {
-
-    opacity: 0;
-
-    pointer-events: none;
-
-}
-
-.splash-icon {
-
-    font-size: 70px;
-
-    color: var(--accent);
-
-    text-shadow: 0 0 30px rgba(var(--rgb),0.8);
-
-}
-
-.splash-title {
-
-    font-size: 29px;
-
-    font-weight: 900;
-
-    letter-spacing: 1px;
-
-}
-
-.splash-sub {
-
-    font-size: 15px;
-
-    color: var(--mut);
-
-    max-width: 320px;
-
-    line-height: 1.6;
-
-}
-
-.start-btn {
-
-    width: 100%;
-
-    max-width: 280px;
-
-    padding: 17px;
-
-    border-radius: 999px;
-
-    border: none;
-
-    background: linear-gradient(
-        135deg,
-        var(--accent),
-        #0072ff
-    );
-
-    color: #050811;
-
-    font-size: 16px;
-
-    font-weight: 900;
-
-    letter-spacing: 0.5px;
-
-    box-shadow: 0 8px 25px rgba(var(--rgb),0.4);
-
-    cursor: pointer;
-
-}
-
-.start-btn:active {
-
-    transform: scale(0.96);
-
-}
-
-
-/* =====================================
-   MOBILE RESPONSIVENESS
-===================================== */
-
-@media (max-width: 360px) {
-
-    .dock {
-
-        left: 8px;
-
-        right: 8px;
-
-        gap: 5px;
-
-        padding: 8px;
-
-    }
-
-    .control-btn {
-
-        font-size: 10px;
-
-        padding: 9px 2px;
-
-    }
-
-    #hud-banner {
-
-        margin: 10px;
-
-        padding: 13px;
-
-    }
-
-    .hud-msg {
-
-        font-size: 16px;
-
-    }
-
-}
-
-
-/* =====================================
-   REDUCED MOTION
-===================================== */
-
-@media (prefers-reduced-motion: reduce) {
-
-    *,
-    *::before,
-    *::after {
-
-        animation-duration: 0.01ms !important;
-
-        transition-duration: 0.01ms !important;
-
-    }
-
-}
-
-</style>
-
+    <title>VISIONMATE AI — Smart Vision Assistant</title>
 </head>
-
 
 <body>
 
+    <!-- =====================================
+         ACCESSIBILITY START SCREEN
+    ====================================== -->
 
-<!-- =====================================
-     ACCESSIBILITY START SCREEN
-===================================== -->
+    <div id="splash-overlay"
+         role="dialog"
+         aria-labelledby="splashTitle"
+         aria-describedby="splashDescription">
 
-<div id="splash-overlay"
-     role="dialog"
-     aria-labelledby="splashTitle"
-     aria-describedby="splashDescription">
+        <div class="splash-icon" aria-hidden="true">
+            👁️
+        </div>
 
-    <div class="splash-icon" aria-hidden="true">
-        👁️
-    </div>
+        <div class="splash-title" id="splashTitle">
+            VISIONMATE AI
+        </div>
 
-    <div class="splash-title" id="splashTitle">
-        VISIONMATE AI
-    </div>
+        <div class="splash-sub" id="splashDescription">
 
-    <div class="splash-sub" id="splashDescription">
+            Smart Vision Assistant.
 
-        Smart Vision Assistant.
+            Detect objects, recognize text and receive
+            spoken information about your surroundings.
 
-        Detect objects, recognize text and receive
-        spoken information about your surroundings.
+            <br><br>
 
-        <br><br>
-
-        Tap the button below to activate the camera.
-
-    </div>
-
-    <button
-        type="button"
-        class="start-btn"
-        id="startAppBtn">
-
-        START ASSISTANT
-
-    </button>
-
-</div>
-
-
-
-<!-- =====================================
-     MAIN APPLICATION
-===================================== -->
-
-<div id="app">
-
-
-    <!-- HEADER -->
-
-    <header>
-
-        <div class="brand">
-
-            <span>✦</span>
-
-            VISIONMATE
+            Tap the button below to activate the camera.
 
         </div>
 
+        <button
+            type="button"
+            class="start-btn"
+            id="startAppBtn">
 
-        <div class="status-badge" id="netStatus">
+            START ASSISTANT
 
-            ONLINE AI
-
-        </div>
-
-    </header>
-
-
-
-    <!-- CAMERA VIEW -->
-
-    <video
-        id="viewfinder"
-        autoplay
-        playsinline
-        muted
-        aria-label="Live camera view">
-
-    </video>
-
-
-    <!-- DETECTION CANVAS -->
-
-    <canvas
-        id="canvas-overlay"
-        aria-hidden="true">
-
-    </canvas>
-
-
-
-    <!-- GUIDANCE MESSAGE -->
-
-    <div
-        id="hud-banner"
-        role="status"
-        aria-live="polite">
-
-        <span class="hud-title">
-
-            LIVE GUIDANCE FEED
-
-        </span>
-
-        <span
-            class="hud-msg"
-            id="hudMessage">
-
-            Waiting for camera activation...
-
-        </span>
+        </button>
 
     </div>
-
 
 
     <!-- =====================================
-         BOTTOM CONTROL DOCK
+         MAIN APPLICATION
     ====================================== -->
 
-    <div class="dock">
+    <div id="app">
+
+        <!-- HEADER -->
+
+        <header>
+
+            <div class="brand">
+                <span>✦</span>
+                VISIONMATE
+            </div>
+
+            <div class="status-badge" id="netStatus">
+                ONLINE AI
+            </div>
+
+        </header>
 
 
-        <!-- OBJECT DETECTION -->
+        <!-- CAMERA VIEW -->
 
-        <button
-            type="button"
-            class="control-btn active"
-            id="toggleObjBtn"
-            aria-label="Object detection">
-
-            <svg viewBox="0 0 24 24">
-
-                <circle cx="12" cy="12" r="3"></circle>
-
-                <path d="M19 10.5V10a2 2 0 0 0-2-2h-1"></path>
-
-                <path d="M5 10.5V10a2 2 0 0 1 2-2h1"></path>
-
-                <path d="M19 13.5V14a2 2 0 0 1-2 2h-1"></path>
-
-                <path d="M5 13.5V14a2 2 0 0 0 2 2h1"></path>
-
-            </svg>
-
-            <span>Detect</span>
-
-        </button>
+        <video
+            id="viewfinder"
+            autoplay
+            playsinline
+            muted
+            aria-label="Live camera view">
+        </video>
 
 
+        <!-- DETECTION CANVAS -->
 
-        <!-- TEXT RECOGNITION -->
-
-        <button
-            type="button"
-            class="control-btn"
-            id="toggleOcrBtn"
-            aria-label="Read text">
-
-            <svg viewBox="0 0 24 24">
-
-                <path d="M4 7V4h16v3"></path>
-
-                <path d="M9 20h6"></path>
-
-                <path d="M12 4v16"></path>
-
-            </svg>
-
-            <span>Read Text</span>
-
-        </button>
+        <canvas
+            id="canvas-overlay"
+            aria-hidden="true">
+        </canvas>
 
 
+        <!-- LIVE GUIDANCE MESSAGE -->
 
-        <!-- SCENE ANALYSIS -->
+        <div
+            id="hud-banner"
+            role="status"
+            aria-live="polite">
 
-        <button
-            type="button"
-            class="control-btn"
-            id="toggleSceneBtn"
-            aria-label="Analyze scene">
+            <span class="hud-title">
+                LIVE GUIDANCE FEED
+            </span>
 
-            <svg viewBox="0 0 24 24">
+            <span
+                class="hud-msg"
+                id="hudMessage">
 
-                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                Waiting for camera activation...
 
-                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            </span>
 
-                <line x1="12" y1="22.08" x2="12" y2="12"></line>
-
-            </svg>
-
-            <span>Scene</span>
-
-        </button>
+        </div>
 
 
+        <!-- =====================================
+             BOTTOM CONTROL DOCK
+        ====================================== -->
 
-        <!-- SOS -->
+        <div class="dock">
 
-        <button
-            type="button"
-            class="control-btn sos"
-            id="sosBtn"
-            aria-label="Emergency assistance">
+            <!-- OBJECT DETECTION -->
 
-            <svg viewBox="0 0 24 24">
+            <button
+                type="button"
+                class="control-btn active"
+                id="toggleObjBtn"
+                aria-label="Object detection">
 
-                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
 
-                <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <circle cx="12" cy="12" r="3"></circle>
 
-                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    <path d="M19 10.5V10a2 2 0 0 0-2-2h-1"></path>
 
-            </svg>
+                    <path d="M5 10.5V10a2 2 0 0 1 2-2h1"></path>
 
-            <span>SOS Help</span>
+                    <path d="M19 13.5V14a2 2 0 0 1-2 2h-1"></path>
 
-        </button>
+                    <path d="M5 13.5V14a2 2 0 0 0 2 2h1"></path>
 
+                </svg>
+
+                <span>Detect</span>
+
+            </button>
+
+
+            <!-- TEXT RECOGNITION -->
+
+            <button
+                type="button"
+                class="control-btn"
+                id="toggleOcrBtn"
+                aria-label="Read text">
+
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+
+                    <path d="M4 7V4h16v3"></path>
+
+                    <path d="M9 20h6"></path>
+
+                    <path d="M12 4v16"></path>
+
+                </svg>
+
+                <span>Read Text</span>
+
+            </button>
+
+
+            <!-- SCENE ANALYSIS -->
+
+            <button
+                type="button"
+                class="control-btn"
+                id="toggleSceneBtn"
+                aria-label="Analyze scene">
+
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+
+                    <line x1="12" y1="22.08" x2="12" y2="12"></line>
+
+                </svg>
+
+                <span>Scene</span>
+
+            </button>
+
+
+            <!-- SOS ASSISTANCE -->
+
+            <button
+                type="button"
+                class="control-btn sos"
+                id="sosBtn"
+                aria-label="Emergency assistance">
+
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+
+                </svg>
+
+                <span>SOS Help</span>
+
+            </button>
+
+        </div>
 
     </div>
 
-</div>
+
+    <!-- =====================================
+         AI LIBRARIES
+    ====================================== -->
+
+    <!-- TensorFlow.js -->
+
+    <script defer
+        src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js">
+    </script>
 
 
+    <!-- COCO-SSD OBJECT DETECTION -->
 
-<!-- =====================================
-     AI LIBRARIES
-===================================== -->
-
-<!-- TensorFlow.js -->
-
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+    <script defer
+        src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js">
+    </script>
 
 
-<!-- COCO-SSD OBJECT DETECTION -->
+    <!-- TESSERACT OCR -->
 
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
-
-
-<!-- TESSERACT OCR -->
-
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script defer
+        src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js">
+    </script>
 
 
+    <!-- =====================================
+         APPLICATION JAVASCRIPT
+    ====================================== -->
 
-<!-- =====================================
-     MAIN APPLICATION JAVASCRIPT
-===================================== -->
+    <!-- Voice assistant must load before app.js -->
 
-<script src="./app.js"></script>
+    <script defer src="./voice.js"></script>
 
+    <!-- Main application -->
+
+    <script defer src="./app.js"></script>
 
 </body>
-
 </html>
-```
