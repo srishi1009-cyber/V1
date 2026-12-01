@@ -1,5 +1,5 @@
 ```javascript
-const CACHE_NAME = "visionmate-ai-v2";
+const CACHE_NAME = "visionmate-ai-v5";
 
 const ASSETS_TO_CACHE = [
   "./",
