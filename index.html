@@ -1,615 +1,942 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+
 <meta name="theme-color" content="#070b16">
+
+<meta name="description"
+content="VisionMate AI - An AI-powered visual assistance application with object detection and voice guidance.">
+
 <meta name="mobile-web-app-capable" content="yes">
+
 <meta name="apple-mobile-web-app-capable" content="yes">
+
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
 <meta name="apple-mobile-web-app-title" content="VisionMate AI">
 
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="512x512" href="./assets/icon-512.png">
-<link rel="apple-touch-icon" href="./assets/icon-512.png">
+
+<link rel="icon" type="image/png"
+sizes="512x512" href="./assets/icon-512.png">
+
+<link rel="apple-touch-icon"
+href="./assets/icon-512.png">
 
 <title>VISIONMATE AI — Smart Vision Assistant</title>
 
-<style>
-:root {
-  --accent:#00f2fe;
-  --rgb:0,242,254;
-  --bg:#050811;
-  --card:#0f172a;
-  --text:#f8fafc;
-  --mut:#94a3b8;
-  --glass:rgba(15, 23, 42, 0.85);
-  --line:rgba(255, 255, 255, 0.12);
-  --danger:#ef4444;
-  --success:#22c55e;
-}
 
-:root[data-theme=light] {
-  --bg:#f1f5f9;
-  --card:#ffffff;
-  --text:#0f172a;
-  --mut:#64748b;
-  --glass:rgba(255, 255, 255, 0.9);
-  --line:rgba(0, 0, 0, 0.1);
+<style>
+
+/* =====================================
+   VISIONMATE AI - DESIGN SYSTEM
+===================================== */
+
+:root {
+
+    --accent: #00f2fe;
+
+    --rgb: 0,242,254;
+
+    --bg: #050811;
+
+    --card: #0f172a;
+
+    --text: #f8fafc;
+
+    --mut: #94a3b8;
+
+    --glass: rgba(15,23,42,0.85);
+
+    --line: rgba(255,255,255,0.12);
+
+    --danger: #ef4444;
+
+    --success: #22c55e;
+
 }
 
 * {
-  box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
-  user-select: none;
+
+    box-sizing: border-box;
+
+    -webkit-tap-highlight-color: transparent;
+
+    user-select: none;
+
 }
 
-html, body {
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: var(--bg);
-  color: var(--text);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  touch-action: manipulation;
+html,
+body {
+
+    margin: 0;
+
+    padding: 0;
+
+    width: 100%;
+
+    height: 100%;
+
+    overflow: hidden;
+
+    background: var(--bg);
+
+    color: var(--text);
+
+    font-family: system-ui, sans-serif;
+
+    touch-action: manipulation;
+
 }
 
-/* APP CONTAINER LAYOUT */
+button {
+
+    font-family: inherit;
+
+}
+
+
+/* =====================================
+   APPLICATION CONTAINER
+===================================== */
+
 #app {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 100%;
-  position: relative;
+
+    display: flex;
+
+    flex-direction: column;
+
+    width: 100%;
+
+    height: 100%;
+
+    height: 100dvh;
+
+    position: relative;
+
+    overflow: hidden;
+
 }
 
-/* CAMERA VIEWFINDER (FULL BACKGROUND) */
+
+/* =====================================
+   CAMERA VIEWFINDER
+===================================== */
+
 #viewfinder {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  z-index: 1;
-  background: #000;
+
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+
+    height: 100%;
+
+    object-fit: cover;
+
+    z-index: 1;
+
+    background: #000;
+
 }
 
 #canvas-overlay {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 2;
-  pointer-events: none;
+
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+
+    height: 100%;
+
+    z-index: 2;
+
+    pointer-events: none;
+
 }
 
-/* HUD / OVERLAY INTERFACE */
+
+/* =====================================
+   HEADER
+===================================== */
+
 header {
-  position: relative;
-  z-index: 10;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
-  background: linear-gradient(to bottom, rgba(5,8,17,0.9), transparent);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+
+    position: relative;
+
+    z-index: 10;
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+
+    background: linear-gradient(
+        to bottom,
+        rgba(5,8,17,0.95),
+        transparent
+    );
+
+    backdrop-filter: blur(10px);
+
+    -webkit-backdrop-filter: blur(10px);
+
 }
 
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 900;
-  font-size: 18px;
-  letter-spacing: .5px;
-  color: var(--text);
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    font-weight: 900;
+
+    font-size: 19px;
+
+    letter-spacing: 0.5px;
+
+    color: white;
+
 }
-.brand span { color: var(--accent); text-shadow: 0 0 12px rgba(var(--rgb), 0.6); }
+
+.brand span {
+
+    color: var(--accent);
+
+    text-shadow: 0 0 12px rgba(var(--rgb),0.7);
+
+}
+
+
+/* =====================================
+   NETWORK STATUS
+===================================== */
 
 .status-badge {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: rgba(34, 197, 94, 0.2);
-  border: 1px solid rgba(34, 197, 94, 0.4);
-  color: var(--success);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: .4px;
-}
-.status-badge.offline {
-  background: rgba(239, 68, 68, 0.2);
-  border-color: rgba(239, 68, 68, 0.4);
-  color: var(--danger);
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 6px;
+
+    padding: 7px 12px;
+
+    border-radius: 999px;
+
+    background: rgba(34,197,94,0.2);
+
+    border: 1px solid rgba(34,197,94,0.4);
+
+    color: var(--success);
+
+    font-size: 11px;
+
+    font-weight: 800;
+
+    letter-spacing: 0.4px;
+
 }
 
-/* LIVE STATUS FEEDBACK BANNER */
+.status-badge.offline {
+
+    background: rgba(239,68,68,0.2);
+
+    border-color: rgba(239,68,68,0.4);
+
+    color: var(--danger);
+
+}
+
+
+/* =====================================
+   LIVE GUIDANCE BANNER
+===================================== */
+
 #hud-banner {
-  position: relative;
-  z-index: 10;
-  margin: 12px 16px;
-  padding: 16px 20px;
-  border-radius: 20px;
-  background: var(--glass);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--line);
-  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  transition: transform 0.2s ease, border-color 0.2s ease;
+
+    position: relative;
+
+    z-index: 10;
+
+    margin: 12px 16px;
+
+    padding: 16px 20px;
+
+    border-radius: 20px;
+
+    background: var(--glass);
+
+    backdrop-filter: blur(20px);
+
+    -webkit-backdrop-filter: blur(20px);
+
+    border: 1px solid var(--line);
+
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 6px;
+
+    transition: 0.2s ease;
+
 }
+
 #hud-banner.alert {
-  border-color: var(--danger);
-  background: rgba(239, 68, 68, 0.15);
-  animation: pulseAlert 1.2s infinite alternate;
+
+    border-color: var(--danger);
+
+    background: rgba(239,68,68,0.2);
+
+    animation: pulseAlert 1.2s infinite alternate;
+
 }
+
 @keyframes pulseAlert {
-  from { box-shadow: 0 0 10px rgba(239, 68, 68, 0.3); }
-  to { box-shadow: 0 0 25px rgba(239, 68, 68, 0.7); }
+
+    from {
+
+        box-shadow: 0 0 10px rgba(239,68,68,0.3);
+
+    }
+
+    to {
+
+        box-shadow: 0 0 25px rgba(239,68,68,0.7);
+
+    }
+
 }
 
 .hud-title {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: .8px;
-  color: var(--mut);
-  font-weight: 800;
-}
-.hud-msg {
-  font-size: 18px;
-  font-weight: 800;
-  color: var(--text);
-  line-height: 1.35;
+
+    font-size: 11px;
+
+    text-transform: uppercase;
+
+    letter-spacing: 0.8px;
+
+    color: var(--mut);
+
+    font-weight: 800;
+
 }
 
-/* BOTTOM CONTROLS DOCK */
-.dock {
-  position: absolute;
-  bottom: calc(16px + env(safe-area-inset-bottom));
-  left: 16px;
-  right: 16px;
-  z-index: 10;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-  padding: 12px;
-  border-radius: 24px;
-  background: var(--glass);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid var(--line);
-  box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+.hud-msg {
+
+    font-size: 18px;
+
+    font-weight: 800;
+
+    color: white;
+
+    line-height: 1.4;
+
+    overflow-wrap: anywhere;
+
 }
+
+
+/* =====================================
+   BOTTOM CONTROL PANEL
+===================================== */
+
+.dock {
+
+    position: absolute;
+
+    bottom: calc(16px + env(safe-area-inset-bottom));
+
+    left: 16px;
+
+    right: 16px;
+
+    z-index: 10;
+
+    display: grid;
+
+    grid-template-columns: repeat(4,1fr);
+
+    gap: 10px;
+
+    padding: 12px;
+
+    border-radius: 24px;
+
+    background: var(--glass);
+
+    backdrop-filter: blur(24px);
+
+    -webkit-backdrop-filter: blur(24px);
+
+    border: 1px solid var(--line);
+
+    box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+
+}
+
+
+/* =====================================
+   CONTROL BUTTONS
+===================================== */
 
 .control-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 10px 6px;
-  border-radius: 16px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  color: var(--text);
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
-}
-.control-btn svg {
-  width: 22px;
-  height: 22px;
-  stroke: var(--accent);
-  fill: none;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.control-btn.active {
-  background: var(--accent);
-  color: #050811;
-  border-color: transparent;
-}
-.control-btn.active svg {
-  stroke: #050811;
-}
-.control-btn.sos {
-  background: rgba(239, 68, 68, 0.2);
-  border-color: rgba(239, 68, 68, 0.5);
-  color: var(--danger);
-}
-.control-btn.sos svg {
-  stroke: var(--danger);
-}
-.control-btn:active {
-  transform: scale(0.93);
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 7px;
+
+    padding: 12px 5px;
+
+    min-height: 72px;
+
+    border-radius: 16px;
+
+    background: var(--card);
+
+    border: 1px solid var(--line);
+
+    color: var(--text);
+
+    font-size: 11px;
+
+    font-weight: 800;
+
+    cursor: pointer;
+
+    transition: 0.2s ease;
+
 }
 
-/* TOUCH TO ACTIVATE OVERLAY (ACCESSIBILITY SCREEN READER START) */
+.control-btn svg {
+
+    width: 24px;
+
+    height: 24px;
+
+    stroke: var(--accent);
+
+    fill: none;
+
+    stroke-width: 2;
+
+    stroke-linecap: round;
+
+    stroke-linejoin: round;
+
+}
+
+.control-btn.active {
+
+    background: var(--accent);
+
+    color: #050811;
+
+    border-color: transparent;
+
+}
+
+.control-btn.active svg {
+
+    stroke: #050811;
+
+}
+
+.control-btn.sos {
+
+    background: rgba(239,68,68,0.2);
+
+    border-color: rgba(239,68,68,0.5);
+
+    color: var(--danger);
+
+}
+
+.control-btn.sos svg {
+
+    stroke: var(--danger);
+
+}
+
+.control-btn:active {
+
+    transform: scale(0.94);
+
+}
+
+.control-btn:focus-visible,
+.start-btn:focus-visible {
+
+    outline: 3px solid white;
+
+    outline-offset: 3px;
+
+}
+
+
+/* =====================================
+   START SCREEN
+===================================== */
+
 #splash-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  background: var(--bg);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  text-align: center;
-  gap: 20px;
-  transition: opacity 0.4s ease;
+
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 100;
+
+    background: var(--bg);
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 24px;
+
+    text-align: center;
+
+    gap: 20px;
+
+    transition: opacity 0.4s ease;
+
 }
+
 #splash-overlay.hidden {
-  opacity: 0;
-  pointer-events: none;
+
+    opacity: 0;
+
+    pointer-events: none;
+
 }
+
 .splash-icon {
-  font-size: 64px;
-  color: var(--accent);
-  text-shadow: 0 0 30px rgba(var(--rgb), 0.8);
+
+    font-size: 70px;
+
+    color: var(--accent);
+
+    text-shadow: 0 0 30px rgba(var(--rgb),0.8);
+
 }
+
 .splash-title {
-  font-size: 28px;
-  font-weight: 900;
-  letter-spacing: .5px;
+
+    font-size: 29px;
+
+    font-weight: 900;
+
+    letter-spacing: 1px;
+
 }
+
 .splash-sub {
-  font-size: 15px;
-  color: var(--mut);
-  max-width: 320px;
-  line-height: 1.5;
+
+    font-size: 15px;
+
+    color: var(--mut);
+
+    max-width: 320px;
+
+    line-height: 1.6;
+
 }
+
 .start-btn {
-  width: 100%;
-  max-width: 280px;
-  padding: 16px;
-  border-radius: 999px;
-  border: 0;
-  background: linear-gradient(135deg, var(--accent), #0072ff);
-  color: #050811;
-  font-size: 16px;
-  font-weight: 900;
-  letter-spacing: .5px;
-  box-shadow: 0 8px 25px rgba(var(--rgb), 0.4);
-  cursor: pointer;
-  transition: transform 0.2s ease;
+
+    width: 100%;
+
+    max-width: 280px;
+
+    padding: 17px;
+
+    border-radius: 999px;
+
+    border: none;
+
+    background: linear-gradient(
+        135deg,
+        var(--accent),
+        #0072ff
+    );
+
+    color: #050811;
+
+    font-size: 16px;
+
+    font-weight: 900;
+
+    letter-spacing: 0.5px;
+
+    box-shadow: 0 8px 25px rgba(var(--rgb),0.4);
+
+    cursor: pointer;
+
 }
-.start-btn:active { transform: scale(0.96); }
+
+.start-btn:active {
+
+    transform: scale(0.96);
+
+}
+
+
+/* =====================================
+   MOBILE RESPONSIVENESS
+===================================== */
+
+@media (max-width: 360px) {
+
+    .dock {
+
+        left: 8px;
+
+        right: 8px;
+
+        gap: 5px;
+
+        padding: 8px;
+
+    }
+
+    .control-btn {
+
+        font-size: 10px;
+
+        padding: 9px 2px;
+
+    }
+
+    #hud-banner {
+
+        margin: 10px;
+
+        padding: 13px;
+
+    }
+
+    .hud-msg {
+
+        font-size: 16px;
+
+    }
+
+}
+
+
+/* =====================================
+   REDUCED MOTION
+===================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+
+        animation-duration: 0.01ms !important;
+
+        transition-duration: 0.01ms !important;
+
+    }
+
+}
+
 </style>
+
 </head>
+
 
 <body>
 
-<!-- ACCESSIBILITY START SCREEN -->
-<div id="splash-overlay" aria-label="Welcome to VisionMate AI">
-  <div class="splash-icon">👁️</div>
-  <div class="splash-title">VISIONMATE AI</div>
-  <div class="splash-sub">Smart Vision Assistant for Independent Navigation. Tap anywhere or press start to activate camera &amp; voice guidance.</div>
-  <button type="button" class="start-btn" id="startAppBtn">START ASSISTANT</button>
+
+<!-- =====================================
+     ACCESSIBILITY START SCREEN
+===================================== -->
+
+<div id="splash-overlay"
+     role="dialog"
+     aria-labelledby="splashTitle"
+     aria-describedby="splashDescription">
+
+    <div class="splash-icon" aria-hidden="true">
+        👁️
+    </div>
+
+    <div class="splash-title" id="splashTitle">
+        VISIONMATE AI
+    </div>
+
+    <div class="splash-sub" id="splashDescription">
+
+        Smart Vision Assistant.
+
+        Detect objects, recognize text and receive
+        spoken information about your surroundings.
+
+        <br><br>
+
+        Tap the button below to activate the camera.
+
+    </div>
+
+    <button
+        type="button"
+        class="start-btn"
+        id="startAppBtn">
+
+        START ASSISTANT
+
+    </button>
+
 </div>
+
+
+
+<!-- =====================================
+     MAIN APPLICATION
+===================================== -->
 
 <div id="app">
-  <header>
-    <div class="brand"><span>✦</span> VISIONMATE</div>
-    <div class="status-badge" id="netStatus">ONLINE AI</div>
-  </header>
 
-  <!-- LIVE VIDEO FEED AND BOUNDING BOX OVERLAY -->
-  <video id="viewfinder" autoplay playsinline muted></video>
-  <canvas id="canvas-overlay"></canvas>
 
-  <!-- REAL-TIME GUIDANCE HUD BANNER -->
-  <div id="hud-banner">
-    <span class="hud-title">Live Guidance Feed</span>
-    <span class="hud-msg" id="hudMessage">Scanning surroundings...</span>
-  </div>
+    <!-- HEADER -->
 
-  <!-- 4-WAY CONTROLS DOCK -->
-  <div class="dock">
-    <button type="button" class="control-btn active" id="toggleObjBtn" aria-label="Toggle Object Detection">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19 10.5V10a2 2 0 0 0-2-2h-1"></path><path d="M5 10.5V10a2 2 0 0 1 2-2h1"></path><path d="M19 13.5V14a2 2 0 0 1-2 2h-1"></path><path d="M5 13.5V14a2 2 0 0 0 2 2h1"></path></svg>
-      <span>Detect</span>
-    </button>
-    <button type="button" class="control-btn" id="toggleOcrBtn" aria-label="Read Text">
-      <svg viewBox="0 0 24 24"><path d="M4 7V4h16v3"></path><path d="M9 20h6"></path><path d="M12 4v16"></path></svg>
-      <span>Read Text</span>
-    </button>
-    <button type="button" class="control-btn" id="toggleSceneBtn" aria-label="Scene Understanding">
-      <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
-      <span>Scene</span>
-    </button>
-    <button type="button" class="control-btn sos" id="sosBtn" aria-label="Emergency SOS">
-      <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-      <span>SOS Help</span>
-    </button>
-  </div>
+    <header>
+
+        <div class="brand">
+
+            <span>✦</span>
+
+            VISIONMATE
+
+        </div>
+
+
+        <div class="status-badge" id="netStatus">
+
+            ONLINE AI
+
+        </div>
+
+    </header>
+
+
+
+    <!-- CAMERA VIEW -->
+
+    <video
+        id="viewfinder"
+        autoplay
+        playsinline
+        muted
+        aria-label="Live camera view">
+
+    </video>
+
+
+    <!-- DETECTION CANVAS -->
+
+    <canvas
+        id="canvas-overlay"
+        aria-hidden="true">
+
+    </canvas>
+
+
+
+    <!-- GUIDANCE MESSAGE -->
+
+    <div
+        id="hud-banner"
+        role="status"
+        aria-live="polite">
+
+        <span class="hud-title">
+
+            LIVE GUIDANCE FEED
+
+        </span>
+
+        <span
+            class="hud-msg"
+            id="hudMessage">
+
+            Waiting for camera activation...
+
+        </span>
+
+    </div>
+
+
+
+    <!-- =====================================
+         BOTTOM CONTROL DOCK
+    ====================================== -->
+
+    <div class="dock">
+
+
+        <!-- OBJECT DETECTION -->
+
+        <button
+            type="button"
+            class="control-btn active"
+            id="toggleObjBtn"
+            aria-label="Object detection">
+
+            <svg viewBox="0 0 24 24">
+
+                <circle cx="12" cy="12" r="3"></circle>
+
+                <path d="M19 10.5V10a2 2 0 0 0-2-2h-1"></path>
+
+                <path d="M5 10.5V10a2 2 0 0 1 2-2h1"></path>
+
+                <path d="M19 13.5V14a2 2 0 0 1-2 2h-1"></path>
+
+                <path d="M5 13.5V14a2 2 0 0 0 2 2h1"></path>
+
+            </svg>
+
+            <span>Detect</span>
+
+        </button>
+
+
+
+        <!-- TEXT RECOGNITION -->
+
+        <button
+            type="button"
+            class="control-btn"
+            id="toggleOcrBtn"
+            aria-label="Read text">
+
+            <svg viewBox="0 0 24 24">
+
+                <path d="M4 7V4h16v3"></path>
+
+                <path d="M9 20h6"></path>
+
+                <path d="M12 4v16"></path>
+
+            </svg>
+
+            <span>Read Text</span>
+
+        </button>
+
+
+
+        <!-- SCENE ANALYSIS -->
+
+        <button
+            type="button"
+            class="control-btn"
+            id="toggleSceneBtn"
+            aria-label="Analyze scene">
+
+            <svg viewBox="0 0 24 24">
+
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+
+            </svg>
+
+            <span>Scene</span>
+
+        </button>
+
+
+
+        <!-- SOS -->
+
+        <button
+            type="button"
+            class="control-btn sos"
+            id="sosBtn"
+            aria-label="Emergency assistance">
+
+            <svg viewBox="0 0 24 24">
+
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+
+            </svg>
+
+            <span>SOS Help</span>
+
+        </button>
+
+
+    </div>
+
 </div>
 
-<!-- LOAD TENSORFLOW.JS & COCO-SSD MODEL FOR OBJECT DETECTION -->
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.10.0/dist/tf.min.js"></script>
+
+
+<!-- =====================================
+     AI LIBRARIES
+===================================== -->
+
+<!-- TensorFlow.js -->
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+
+
+<!-- COCO-SSD OBJECT DETECTION -->
+
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
 
-<!-- Tesseract.js for OCR Text Recognition -->
+
+<!-- TESSERACT OCR -->
+
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
-<script>
-"use strict";
 
-const $ = id => document.getElementById(id);
-const video = $("viewfinder");
-const canvas = $("canvas-overlay");
-const ctx = canvas.getContext("2d");
-const hudMsg = $("hudMessage");
-const hudBanner = $("hud-banner");
 
-let model = null;
-let isDetecting = false;
-let currentMode = "detect"; // 'detect', 'ocr', 'scene'
-let lastSpokenText = "";
-let lastSpokenTime = 0;
-let tesseractWorker = null;
-let isProcessingOcr = false;
+<!-- =====================================
+     MAIN APPLICATION JAVASCRIPT
+===================================== -->
 
-/* SPEECH SYNTHESIS ENGINE (TTS) */
-function speak(text, priority = false) {
-  if (!("speechSynthesis" in window)) return;
-  const now = Date.now();
-  if (!priority && text === lastSpokenText && now - lastSpokenTime < 6000) return;
-  
-  if (priority) {
-    window.speechSynthesis.cancel();
-  }
+<script src="./app.js"></script>
 
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.rate = 1.05;
-  utterance.pitch = 1.0;
-  utterance.volume = 1.0;
-  
-  lastSpokenText = text;
-  lastSpokenTime = now;
-  window.speechSynthesis.speak(utter);
-}
-
-/* UPDATE HUD DISPLAY */
-function updateHud(text, isAlert = false) {
-  hudMsg.textContent = text;
-  hudBanner.classList.toggle("alert", isAlert);
-}
-
-/* INITIALIZE CAMERA STREAM */
-async function initCamera() {
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: false,
-      video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } }
-    });
-    video.srcObject = stream;
-    return new Promise(resolve => {
-      video.onloadedmetadata = () => {
-        canvas.width = video.videoWidth || 640;
-        canvas.height = video.videoHeight || 480;
-        resolve();
-      };
-    });
-  } catch (err) {
-    updateHud("Camera access error. Please grant permissions.", true);
-    speak("Camera access error. Please grant permissions.", true);
-  }
-}
-
-/* INITIALIZE TESSERACT WORKER FOR OCR */
-async function initOcr() {
-  try {
-    tesseractWorker = await Tesseract.createWorker('eng');
-  } catch (_) {}
-}
-
-/* OBJECT DETECTION & OBSTACLE WARNING LOOP */
-async function runDetectionLoop() {
-  if (!model || !isDetecting) return;
-
-  if (currentMode === "detect") {
-    try {
-      const predictions = await model.detect(video);
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      let closestObstacle = null;
-      let highestPriorityScore = 0;
-
-      predictions.forEach(pred => {
-        const [x, y, w, h] = pred.bbox;
-        const className = pred.class.toLowerCase();
-        const score = pred.score;
-
-        // Draw bounding box on canvas
-        ctx.strokeStyle = className === "person" || className === "car" || className === "truck" ? "#ef4444" : "#00f2fe";
-        ctx.lineWidth = 4;
-        ctx.strokeRect(x, y, w, h);
-
-        ctx.fillStyle = ctx.strokeStyle;
-        ctx.font = "16px system-ui";
-        ctx.fillText(`${pred.class} (${Math.round(score * 100)}%)`, x + 6, y > 24 ? y - 8 : y + 22);
-
-        // Evaluate obstacle priority and warning distance based on bounding box area
-        const boxArea = w * h;
-        const frameArea = canvas.width * canvas.height;
-        const areaRatio = boxArea / frameArea;
-
-        if (["person", "car", "chair", "couch", "dog", "cat", "bicycle", "motorcycle"].includes(className)) {
-          if (areaRatio > highestPriorityScore) {
-            highestPriorityScore = areaRatio;
-            closestObstacle = { class: pred.class, areaRatio };
-          }
-        }
-      });
-
-      if (closestObstacle) {
-        let warning = "";
-        let isAlert = false;
-        const name = closestObstacle.class;
-
-        if (closestObstacle.areaRatio > 0.25) {
-          warning = `Warning! ${name} very close ahead. Stop or move sideways.`;
-          isAlert = true;
-        } else if (closestObstacle.areaRatio > 0.1) {
-          warning = `${name} detected nearby. Proceed with caution.`;
-          isAlert = true;
-        } else {
-          warning = `${name} in front of you.`;
-        }
-
-        updateHud(warning, isAlert);
-        speak(warning, isAlert);
-      } else {
-        updateHud("Path is clear. Keep walking safely.");
-      }
-    } catch (_) {}
-  }
-
-  if (isDetecting) {
-    requestAnimationFrame(runDetectionLoop);
-  }
-}
-
-/* TEXT RECOGNITION (OCR) */
-async function performOcr() {
-  if (isProcessingOcr || !tesseractWorker) return;
-  isProcessingOcr = true;
-  updateHud("Scanning signboard or text...");
-  speak("Scanning text...");
-
-  try {
-    const tempCanvas = document.createElement("canvas");
-    tempCanvas.width = video.videoWidth;
-    tempCanvas.height = video.videoHeight;
-    const tempCtx = tempCanvas.getContext("2d");
-    tempCtx.drawImage(video, 0, 0, tempCanvas.width, tempCanvas.height);
-
-    const { data: { text } } = await tesseractWorker.recognize(tempCanvas);
-    const cleanedText = text.replace(/[\n\r]+/g, " ").trim();
-
-    if (cleanedText.length > 2) {
-      const resultMsg = `Signboard reads: ${cleanedText}`;
-      updateHud(resultMsg);
-      speak(resultMsg, true);
-    } else {
-      updateHud("No clear text detected. Point camera closer.");
-      speak("No clear text detected.");
-    }
-  } catch (_) {
-    updateHud("Text scanning failed.");
-  } finally {
-    isProcessingOcr = false;
-  }
-}
-
-/* SCENE UNDERSTANDING */
-async function performSceneAnalysis() {
-  if (!model) return;
-  updateHud("Analyzing surrounding environment...");
-  speak("Analyzing surroundings...");
-
-  try {
-    const predictions = await model.detect(video);
-    const detectedClasses = [...new Set(predictions.map(p => p.class))];
-
-    if (detectedClasses.length === 0) {
-      updateHud("Open space detected around you.");
-      speak("Open space detected around you.");
-    } else {
-      const summary = `Surrounding environment contains: ${detectedClasses.join(", ")}.`;
-      updateHud(summary);
-      speak(summary, true);
-    }
-  } catch (_) {
-    updateHud("Scene analysis unavailable.");
-  }
-}
-
-/* EMERGENCY SOS */
-function triggerSos() {
-  const sosMsg = "Emergency SOS activated! Broadcasting location to emergency contact.";
-  updateHud(sosMsg, true);
-  speak(sosMsg, true);
-
-  if (navigator.geolocation) {
-    navigator.geolocation.getCurrentPosition(position => {
-      const { latitude, longitude } = position.coords;
-      const mapsUrl = `https://maps.google.com/?q=${latitude},${longitude}`;
-      console.log("SOS Location Broadcasted:", mapsUrl);
-    }, () => {}, { enableHighAccuracy: true });
-  }
-}
-
-/* APP ACTIVATION */
-$("startAppBtn").onclick = async () => {
-  $("splash-overlay").classList.add("hidden");
-  speak("VisionMate activated. Camera and obstacle alerts are now online.", true);
-  
-  await initCamera();
-  await initOcr();
-
-  updateHud("Loading AI Detection Model...");
-  try {
-    model = await cocoSsd.load({ base: 'lite_mobilenet_v2' });
-    isDetecting = true;
-    updateHud("AI Model Active. Scanning path...");
-    runDetectionLoop();
-  } catch (_) {
-    updateHud("Failed to load AI model. Offline mode active.", true);
-  }
-};
-
-/* CONTROL BUTTON BINDINGS */
-$("toggleObjBtn").onclick = () => {
-  currentMode = "detect";
-  document.querySelectorAll(".control-btn").forEach(b => b.classList.remove("active"));
-  $("toggleObjBtn").classList.add("active");
-  isDetecting = true;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  updateHud("Object detection & obstacle alerts active.");
-  speak("Object detection active.");
-  runDetectionLoop();
-};
-
-$("toggleOcrBtn").onclick = () => {
-  isDetecting = false;
-  currentMode = "ocr";
-  document.querySelectorAll(".control-btn").forEach(b => b.classList.remove("active"));
-  $("toggleOcrBtn").classList.add("active");
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  performOcr();
-};
-
-$("toggleSceneBtn").onclick = () => {
-  isDetecting = false;
-  currentMode = "scene";
-  document.querySelectorAll(".control-btn").forEach(b => b.classList.remove("active"));
-  $("toggleSceneBtn").classList.add("active");
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  performSceneAnalysis();
-};
-
-$("sosBtn").onclick = () => {
-  triggerSos();
-};
-
-// Register PWA Service Worker
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
-  });
-}
-</script>
 
 </body>
+
 </html>
+```
